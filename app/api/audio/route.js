@@ -34,7 +34,10 @@ export const GET = async (request) => {
     });
   } catch (error) {
     console.error("Error getting audio:", error);
-    return new Response(error);
+    return new Response(JSON.stringify({ error: "Audio file not found" }), {
+      status: 404,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 };
 

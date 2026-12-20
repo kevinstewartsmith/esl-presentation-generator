@@ -1,27 +1,18 @@
 "use client";
 // GrammarSection.js — the Grammar skill (Running Dictation) on the create page.
-// Pages: [ Source (GrammarSource) -> Build (GrammarBuild) ]. (Arrange/Configure
-// + presentation slides are a planned follow-up.) Resets + hydrates
-// useGrammarStore from the Grammar section doc.
+// Pages: [ Source (GrammarSource) -> Build (GrammarBuild) ]. Hydration (reset +
+// load from the Grammar section doc) now lives in @app/utils/hydrateStages,
+// shared with the standalone /present route.
 
 import React, { useEffect } from "react";
 import GrammarSource from "./GrammarSource";
 import GrammarBuild from "./GrammarBuild";
-import { getCompleteGrammarStageDataFromDB } from "@app/utils/GetStageData";
+import { hydrateGrammarStage } from "@app/utils/hydrateStages";
 import { useLessonStore } from "@app/stores/useLessonStore";
-import { useGrammarStore } from "@app/stores/useGrammarStore";
 
 const GrammarSection = ({ getSectionsLength, section }) => {
   const userID = useLessonStore((s) => s.currentUserID);
   const lessonID = useLessonStore((s) => s.currentLessonID);
-
-  const resetGrammarStore = useGrammarStore((s) => s.resetGrammarStore);
-  const setHydratedGrammarExercises = useGrammarStore((s) => s.setHydratedGrammarExercises);
-  const setHydratedAims = useGrammarStore((s) => s.setHydratedAims);
-  const setHydratedDictationSentences = useGrammarStore((s) => s.setHydratedDictationSentences);
-  const setHydratedInputTexts = useGrammarStore((s) => s.setHydratedInputTexts);
-  const setHydratedImagePaths = useGrammarStore((s) => s.setHydratedImagePaths);
-  const setHasAttemptedGrammarHydration = useGrammarStore((s) => s.setHasAttemptedGrammarHydration);
 
   const sections = [
     <GrammarSource key="source" />,
@@ -34,17 +25,7 @@ const GrammarSection = ({ getSectionsLength, section }) => {
   }, []);
 
   useEffect(() => {
-    const fetchGrammarData = async () => {
-      resetGrammarStore();
-      const data = await getCompleteGrammarStageDataFromDB(userID, lessonID);
-      setHydratedGrammarExercises(data?.grammarExercises || []);
-      setHydratedAims(data?.aims || []);
-      setHydratedDictationSentences(data?.dictationSentences || []);
-      setHydratedInputTexts(data?.inputTexts || {});
-      setHydratedImagePaths(data?.imagePathsByCategory || {});
-      setHasAttemptedGrammarHydration(true);
-    };
-    fetchGrammarData();
+    hydrateGrammarStage(userID, lessonID);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userID, lessonID]);
 

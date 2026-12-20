@@ -1,5 +1,5 @@
 import { getFile, listFiles, saveFile } from "@app/utils/indexedDBWrapper";
-import { getAudioBlob } from "@app/utils/AudioStorage";
+import { getAudioBlob, uploadAudioBlobToBucket } from "@app/utils/AudioStorage";
 
 export const splitAudioFile = async (
   audioFileName,
@@ -89,6 +89,9 @@ async function splitAudioFileIntoMultipleClips(
           const name = `${audioFileName}_snippet_${i}_${j}.wav`;
           clipsForQuestion.push(name);
           await saveFile(name, snippetBlob);
+          // Also upload to the bucket so /api/audio can serve this clip by
+          // name in any later browser or window (e.g. the present window).
+          await uploadAudioBlobToBucket(name, snippetBlob);
         } else {
           clipsForQuestion.push("No Audio");
         }

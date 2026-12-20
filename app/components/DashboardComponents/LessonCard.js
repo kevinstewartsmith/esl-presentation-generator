@@ -1,9 +1,8 @@
 "use client";
 import React from "react";
-import { useRouter } from "next/navigation";
-import { useLessonStore } from "@app/stores/useLessonStore";
 import { stageIdentity } from "@app/components/PresentationPrep/DragAndDropSkills/stageIdentity";
 import { fraunces } from "@app/utils/fonts";
+import LessonThumb from "./LessonThumb";
 import s from "./Dashboard.module.css";
 
 // Shorter chip labels for the full stage names.
@@ -24,81 +23,56 @@ const SHORT_LABEL = {
 };
 const shortLabel = (name) => SHORT_LABEL[name] ?? name;
 
-export default function LessonCard({ deleteLesson, lesson, userID }) {
-  const router = useRouter();
-  const setCurrentLessonID = useLessonStore((state) => state.setCurrentLessonID);
-  const lessonId = lesson.id;
+export default function LessonCard({ lesson, onChoose }) {
   const stages = Array.isArray(lesson.stageOrder) ? lesson.stageOrder : [];
 
-  const open = () => {
-    setCurrentLessonID(lessonId);
-    router.push(`/${userID}/lesson/${lessonId}`);
-  };
-
-  const remove = (e) => {
-    e.stopPropagation();
-    deleteLesson(lessonId);
-  };
-
-  const openFromButton = (e) => {
-    e.stopPropagation();
-    open();
-  };
+  const choose = () => onChoose(lesson);
 
   return (
     <article
       className={s.card}
       role="button"
       tabIndex={0}
-      onClick={open}
+      onClick={choose}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          open();
+          choose();
         }
       }}
     >
-      <h2 className={`${s.cardTitle} ${fraunces.className}`}>
-        {lesson.title || "Untitled lesson"}
-      </h2>
+      <LessonThumb lesson={lesson} />
 
-      <div className={s.chips}>
-        {stages.map((name) => {
-          const id = stageIdentity(name);
-          return (
-            <span
-              key={name}
-              className={s.chip}
-              style={{
-                background: id.chipBg,
-                color: id.icon,
-                border: `1px solid ${id.accent}55`,
-              }}
-            >
-              <i className={`ti ${id.ti}`} />
-              {shortLabel(name)}
-            </span>
-          );
-        })}
-      </div>
+      <div className={s.body}>
+        <h2 className={`${s.cardTitle} ${fraunces.className}`}>
+          {lesson.title || "Untitled lesson"}
+        </h2>
 
-      <div className={s.foot}>
-        <span className={s.st}>
-          {stages.length} section{stages.length === 1 ? "" : "s"}
-        </span>
-        <span className={s.ops}>
-          <button type="button" className={s.op} onClick={remove}>
-            Delete
-          </button>
-          <button
-            type="button"
-            className={`${s.op} ${s.opPrimary}`}
-            onClick={openFromButton}
-          >
-            <i className="ti ti-arrow-right" />
-            Open
-          </button>
-        </span>
+        <div className={s.chips}>
+          {stages.map((name) => {
+            const id = stageIdentity(name);
+            return (
+              <span
+                key={name}
+                className={s.chip}
+                style={{
+                  background: id.chipBg,
+                  color: id.icon,
+                  border: `1px solid ${id.accent}55`,
+                }}
+              >
+                <i className={`ti ${id.ti}`} />
+                {shortLabel(name)}
+              </span>
+            );
+          })}
+        </div>
+
+        <div className={s.foot}>
+          <span className={s.st}>
+            {stages.length} section{stages.length === 1 ? "" : "s"}
+          </span>
+        </div>
       </div>
     </article>
   );

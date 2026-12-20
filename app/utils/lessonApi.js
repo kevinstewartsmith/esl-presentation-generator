@@ -27,3 +27,18 @@ export async function deleteLessonFromDB(userID, lessonID) {
   if (!res.ok) throw new Error("Failed to delete lesson");
   return res.json();
 }
+
+export async function fetchLessonCover(userID, lesson) {
+  const res = await fetch(`/api/firestore/get-lesson-cover`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      userID,
+      lessonID: lesson.id,
+      stageOrder: Array.isArray(lesson.stageOrder) ? lesson.stageOrder : [],
+      title: lesson.title || "",
+    }),
+  });
+  if (!res.ok) throw new Error("Failed to fetch lesson cover");
+  return res.json(); // → { coverImage }
+}
