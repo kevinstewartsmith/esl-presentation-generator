@@ -1,0 +1,201 @@
+/* Chalk lessons dashboard — warm surface, teal accent, per-skill chip colours. */
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px clamp(20px, 4vw, 40px) 80px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.headTitle {
+  font-size: clamp(28px, 4vw, 34px);
+  letter-spacing: -0.02em;
+  color: #27241f;
+  margin: 0;
+}
+.sub {
+  color: #6f6b63;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #ded7c8;
+  border-radius: 11px;
+  padding: 9px 12px;
+  min-width: 200px;
+}
+.search i {
+  color: #9a948a;
+  font-size: 16px;
+}
+.searchInput {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #27241f;
+  font-size: 14px;
+  width: 100%;
+}
+.newBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #2f7d76;
+  color: #fff;
+  border: 0;
+  border-radius: 11px;
+  padding: 10px 15px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.newBtn:hover {
+  filter: brightness(1.05);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #ece6da;
+  border-radius: 16px;
+  padding: 18px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 1px 2px rgba(40, 36, 28, 0.04);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #ded7c8;
+  box-shadow: 0 6px 20px rgba(40, 36, 28, 0.07);
+}
+.card:focus-visible {
+  outline: 2px solid #2f7d76;
+  outline-offset: 2px;
+}
+.cardTitle {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: #27241f;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  min-height: 24px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.chip i {
+  font-size: 13px;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #f0eee8;
+}
+.st {
+  color: #9a948a;
+  font-size: 12.5px;
+}
+.ops {
+  display: flex;
+  gap: 6px;
+}
+.op {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 6px 11px;
+  cursor: pointer;
+  border: 1px solid #ded7c8;
+  background: #fcfbf8;
+  color: #6f6b63;
+}
+.op:hover {
+  color: #27241f;
+}
+.opPrimary {
+  background: #e7f0ee;
+  border-color: transparent;
+  color: #1f5650;
+}
+
+.newCard {
+  border: 1.5px dashed #ded7c8;
+  background: transparent;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6f6b63;
+  min-height: 160px;
+  box-shadow: none;
+  gap: 8px;
+}
+.newCard:hover {
+  border-color: #2f7d76;
+  color: #2f7d76;
+  transform: none;
+  box-shadow: none;
+}
+.newPlus {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e7f0ee;
+  color: #1f5650;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  color: #9a948a;
+  font-size: 14px;
+  padding: 28px 4px;
+}

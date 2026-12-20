@@ -63,7 +63,7 @@ export default function LessonModal({ open, handleClose, addLesson }) {
           sx={{ mt: 2 }}
           color={"black"}
         >
-          Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
+          Give your lesson a title to get started.
         </Typography>
         <Button onClick={addButtonPressed}>ADD</Button>
       </Box>

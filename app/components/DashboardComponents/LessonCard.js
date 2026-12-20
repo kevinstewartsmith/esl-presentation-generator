@@ -1,58 +1,105 @@
+"use client";
 import React from "react";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import CardMedia from "@mui/material/CardMedia";
-import Typography from "@mui/material/Typography";
-import { CardActionArea } from "@mui/material";
-import CardActions from "@mui/material/CardActions";
-import Button from "@mui/material/Button";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useRouter } from "next/navigation";
 import { useLessonStore } from "@app/stores/useLessonStore";
+import { stageIdentity } from "@app/components/PresentationPrep/DragAndDropSkills/stageIdentity";
+import { fraunces } from "@app/utils/fonts";
+import s from "./Dashboard.module.css";
+
+// Shorter chip labels for the full stage names.
+const SHORT_LABEL = {
+  "Listening for Gist and Detail": "Listening",
+  "Reading for Gist and Detail": "Reading",
+  "Grammar: Running Dictation": "Grammar",
+  "Effort and Attitude Score": "Effort",
+  "Warm-Up: Speaking": "Warm-up",
+  "Warm-Up: Board Race": "Board race",
+  "Think - Pair - Share": "Think-pair-share",
+  "Advantages - Disadvantages": "Adv / Disadv",
+  "Speaking: Debate": "Debate",
+  "Speaking: Presentation": "Presentation",
+  "Speaking: Role Play": "Role play",
+  "Speaking: Survey": "Survey",
+  "Writing: Essay": "Essay",
+};
+const shortLabel = (name) => SHORT_LABEL[name] ?? name;
 
 export default function LessonCard({ deleteLesson, lesson, userID }) {
   const router = useRouter();
-  const setCurrentLessonID = useLessonStore(
-    (state) => state.setCurrentLessonID,
-  );
+  const setCurrentLessonID = useLessonStore((state) => state.setCurrentLessonID);
   const lessonId = lesson.id;
+  const stages = Array.isArray(lesson.stageOrder) ? lesson.stageOrder : [];
 
-  const handleNavigation = () => {
+  const open = () => {
     setCurrentLessonID(lessonId);
     router.push(`/${userID}/lesson/${lessonId}`);
   };
 
-  return (
-    <Card sx={{ maxWidth: 345, borderRadius: 3 }}>
-      <CardActionArea onClick={handleNavigation}>
-        <CardMedia
-          component="img"
-          height="140"
-          image="https://images.unsplash.com/photo-1514037673804-5d655caba9a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w1MjU5MDR8MHwxfHNlYXJjaHw2fHxsaXphcmR8ZW58MHx8fHwxNzIxOTU5OTI4fDA&ixlib=rb-4.0.3&q=80&w=1080"
-          alt="green iguana"
-        />
-        <CardContent>
-          <h1>{lesson["title"]}</h1>
-          <Typography gutterBottom variant="h5" component="div"></Typography>
-          <Typography variant="body2" sx={{ color: "black", size: 40 }}>
-            {lesson["title"]}
-          </Typography>
-          <Typography>{lesson["id"]}</Typography>
-        </CardContent>
-      </CardActionArea>
+  const remove = (e) => {
+    e.stopPropagation();
+    deleteLesson(lessonId);
+  };
 
-      <CardActions>
-        <Button
-          size="small"
-          color="primary"
-          onClick={() => deleteLesson(lessonId)}
-        >
-          Delete
-        </Button>
-        <Button size="small" style={{ right: 0 }}>
-          <MoreVertIcon fontSize="small" color="black" />
-        </Button>
-      </CardActions>
-    </Card>
+  const openFromButton = (e) => {
+    e.stopPropagation();
+    open();
+  };
+
+  return (
+    <article
+      className={s.card}
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
+    >
+      <h2 className={`${s.cardTitle} ${fraunces.className}`}>
+        {lesson.title || "Untitled lesson"}
+      </h2>
+
+      <div className={s.chips}>
+        {stages.map((name) => {
+          const id = stageIdentity(name);
+          return (
+            <span
+              key={name}
+              className={s.chip}
+              style={{
+                background: id.chipBg,
+                color: id.icon,
+                border: `1px solid ${id.accent}55`,
+              }}
+            >
+              <i className={`ti ${id.ti}`} />
+              {shortLabel(name)}
+            </span>
+          );
+        })}
+      </div>
+
+      <div className={s.foot}>
+        <span className={s.st}>
+          {stages.length} section{stages.length === 1 ? "" : "s"}
+        </span>
+        <span className={s.ops}>
+          <button type="button" className={s.op} onClick={remove}>
+            Delete
+          </button>
+          <button
+            type="button"
+            className={`${s.op} ${s.opPrimary}`}
+            onClick={openFromButton}
+          >
+            <i className="ti ti-arrow-right" />
+            Open
+          </button>
+        </span>
+      </div>
+    </article>
   );
 }
