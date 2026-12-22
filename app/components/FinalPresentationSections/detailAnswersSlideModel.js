@@ -17,11 +17,11 @@
 // FLAG (later): layout options — instead of one-slide-per-question, allow
 // all-questions-on-one-slide revealing one-by-one. One-per-slide is the default.
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { DETAIL_ANSWERS_SLIDE_COPY as COPY } from "./detailAnswersSlideCopy";
 
 export function useDetailAnswersSlideModel() {
-  const comprehensionItems = useAudioTextStore((s) => s.comprehensionItems);
+  const comprehensionItems = useStageStore((s) => s.comprehensionItems);
 
   const items = (comprehensionItems ?? []).filter(
     (item) => (item?.question ?? "").trim() || (item?.answer ?? "").trim(),

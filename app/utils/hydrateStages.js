@@ -28,8 +28,8 @@ import { useVocabStore } from "@app/stores/useVocabStore";
 import { useGrammarStore } from "@app/stores/useGrammarStore";
 import { useThinkPairShareStore } from "@app/stores/useThinkPairShareStore";
 
-export async function hydrateReadingStage(userID, lessonID) {
-  const audio = useAudioTextStore.getState();
+export async function hydrateReadingStage(userID, lessonID, audioStore = useAudioTextStore) {
+  const audio = audioStore.getState();
   const reading = useReadingStore.getState();
 
   audio.resetAudioStore();
@@ -68,8 +68,8 @@ export async function hydrateReadingStage(userID, lessonID) {
   return data;
 }
 
-export async function hydrateListeningStage(userID, lessonID) {
-  const audio = useAudioTextStore.getState();
+export async function hydrateListeningStage(userID, lessonID, audioStore = useAudioTextStore) {
+  const audio = audioStore.getState();
 
   audio.resetAudioStore();
   audio.setCurrentSectionId(listeningForGistandDetailStage);
@@ -95,8 +95,8 @@ export async function hydrateListeningStage(userID, lessonID) {
   return data;
 }
 
-export async function hydrateVocabStage(userID, lessonID) {
-  const audio = useAudioTextStore.getState();
+export async function hydrateVocabStage(userID, lessonID, audioStore = useAudioTextStore) {
+  const audio = audioStore.getState();
   const vocab = useVocabStore.getState();
 
   audio.resetAudioStore();
@@ -173,5 +173,26 @@ export async function hydrateIncludedStages(userID, lessonID, stages = []) {
     } catch (error) {
       console.error("hydrate failed for", stage, error);
     }
+  }
+}
+
+// Presentation dispatcher: hydrate ONE presentable stage. For the shared-store
+// skills (reading/listening/vocab) the audio machinery is written into the
+// supplied per-section `instance`; grammar and think-pair-share use their own
+// (already per-lesson) singleton stores, so the instance is ignored for them.
+export async function hydratePresentableStage(stageName, userID, lessonID, instance) {
+  switch (stageName) {
+    case readingForGistandDetailStage:
+      return hydrateReadingStage(userID, lessonID, instance);
+    case listeningForGistandDetailStage:
+      return hydrateListeningStage(userID, lessonID, instance);
+    case vocabularyStage:
+      return hydrateVocabStage(userID, lessonID, instance);
+    case "Grammar: Running Dictation":
+      return hydrateGrammarStage(userID, lessonID);
+    case thinkPairShareStage:
+      return hydrateThinkPairShareStage(userID, lessonID);
+    default:
+      return null;
   }
 }

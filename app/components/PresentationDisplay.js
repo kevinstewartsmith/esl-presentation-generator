@@ -1,44 +1,70 @@
 // components/PresentationDisplay.js
 "use client";
-import { useEffect, useRef } from "react";
-import PreReadingVocabularySection from "@app/components/FinalizedPresentation/PrereadingVocabulary/PreReadingVocabularySection";
-import { useReadingStore } from "@app/stores/useReadingStore";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
-import GistReadingInstructions from "@app/components/FinalizedPresentation/GistReadingInstructions";
-import DetailReadingInstructions from "@app/components/FinalizedPresentation/DetailReadingInstructions";
-import PartnerDiscussionSection from "@app/components/FinalizedPresentation/PartnerDiscussionSection";
+import { useEffect, useRef, useState } from "react";
 import CancelIcon from "@mui/icons-material/Cancel";
 import PresSectionComponentMap from "@app/utils/PresSectionComponentMap";
 import { useLessonStore } from "@app/stores/useLessonStore";
+import { createStageStore } from "@app/stores/useAudioTextStore";
+import { StageStoreProvider } from "@app/stores/stageStore";
+import { hydratePresentableStage } from "@app/utils/hydrateStages";
 import "@styles/reveal-hedonic.css";
 import "@styles/reveal-slide-host.css";
 
-const PresentationDisplay = ({ presData, includedStages }) => {
+const isPresentable = (stage) =>
+  stage && stage !== "Start Presentation" && !!PresSectionComponentMap[stage];
+
+const PresentationDisplay = ({ includedStages }) => {
   const revealRef = useRef(null);
   const deckRef = useRef(null);
   const hidePresentation = useLessonStore((s) => s.hidePresentation);
 
-  const included = useReadingStore((state) => state.included);
-  const vocabulary = useReadingStore((state) => state.readingVocab);
-  const inputTexts = useReadingStore((state) => state.inputTexts);
-  const discussionForms = useReadingStore((state) => state.discussionForms);
-
-  // Data that produces fragment slides (answer-reveal). When it changes, the
-  // deck must re-sync so reveal registers the newly-rendered fragments.
-  const comprehensionItems = useAudioTextStore((s) => s.comprehensionItems);
+  // One independent stage-store instance per presentable stage, so each skill
+  // presents its OWN slideOrder/activities — no shared-store collision. null
+  // until hydration finishes; reveal waits for it.
+  const [stores, setStores] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
+    const { currentUserID, currentLessonID } = useLessonStore.getState();
+    const stages = (includedStages ?? []).filter(isPresentable);
+
+    (async () => {
+      const map = {};
+      for (const stage of stages) {
+        const instance = createStageStore();
+        try {
+          await hydratePresentableStage(
+            stage,
+            currentUserID,
+            currentLessonID,
+            instance,
+          );
+        } catch (e) {
+          console.error("Presentation hydrate failed for", stage, e);
+        }
+        map[stage] = instance;
+      }
+      if (!cancelled) setStores(map);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [includedStages]);
+
+  // Init reveal only AFTER the per-section stores are hydrated, so every slide
+  // exists before reveal indexes the deck.
+  useEffect(() => {
     if (typeof window === "undefined") return;
-    if (deckRef.current) return; // ← guard: never init twice
+    if (!stores) return; // wait for hydration
+    if (deckRef.current) return; // never init twice
 
     let cancelled = false;
-
     (async () => {
       const Reveal = (await import("reveal.js")).default;
       const Markdown = (
         await import("reveal.js/plugin/markdown/markdown.esm.js")
       ).default;
-
       if (cancelled) return;
 
       const deck = new Reveal(revealRef.current, {
@@ -58,65 +84,50 @@ const PresentationDisplay = ({ presData, includedStages }) => {
     return () => {
       cancelled = true;
       if (deckRef.current) {
-        deckRef.current.destroy(); // ← clean up on unmount (kills stale listeners)
+        deckRef.current.destroy();
         deckRef.current = null;
       }
     };
-  }, []);
+  }, [stores]);
 
-  // Re-sync whenever the slide content changes (async store hydration), so
-  // fragments rendered after init are registered and step correctly.
+  // One resync after the deck exists (fragments rendered just after init).
   useEffect(() => {
     const deck = deckRef.current;
     if (!deck) return;
-
     const t = setTimeout(() => {
       deck.sync();
       deck.layout();
-      // Reset the current slide's fragment state so stepping recomputes.
       const { h, v } = deck.getIndices();
       deck.slide(h, v, -1);
     }, 0);
-
     return () => clearTimeout(t);
-  }, [comprehensionItems, includedStages]);
+  }, [stores]);
 
-  function renderComponent(componentName) {
-    const ComponentToRender = PresSectionComponentMap[componentName]
-      ? PresSectionComponentMap[componentName]
-      : null;
-
-    if (!ComponentToRender) {
-      return <div>Component not found</div>;
-    }
-    return <ComponentToRender />;
+  function renderStage(stage) {
+    const Component = PresSectionComponentMap[stage];
+    if (!Component) return <div key={stage}>Component not found</div>;
+    const instance = stores?.[stage];
+    return (
+      <StageStoreProvider key={stage} value={instance}>
+        <Component />
+      </StageStoreProvider>
+    );
   }
 
   return (
     <div
       className="reveal"
       ref={revealRef}
-      style={{
-        width: "100vw",
-        height: "100vh",
-      }}
+      style={{ width: "100vw", height: "100vh" }}
     >
       <button onClick={hidePresentation} className="presentation-cancel-button">
-        <CancelIcon
-          style={{
-            width: "100%",
-            height: "100%",
-          }}
-        />
+        <CancelIcon style={{ width: "100%", height: "100%" }} />
       </button>
       <div className="slides">
-        {includedStages.map((stage, index) => {
-          if (stage !== "Start Presentation") {
-            return renderComponent(stage, index);
-          } else {
-            return null;
-          }
-        })}
+        {stores &&
+          (includedStages ?? []).map((stage) =>
+            stage === "Start Presentation" ? null : renderStage(stage),
+          )}
       </div>
     </div>
   );

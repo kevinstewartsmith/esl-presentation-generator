@@ -14,7 +14,7 @@
 
 import { useMemo } from "react";
 import { useSlideComponent } from "@app/presentation/theme/SlideThemeProvider";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import SnippetPlayer from "@app/components/SnippetPlayer";
 import { useDetailSlideModel } from "./detailSlideModel";
 import { useDetailAnswersSlideModel } from "./detailAnswersSlideModel";
@@ -24,9 +24,9 @@ import { getDetailModes, getQuestionFlags } from "./detailConfigHelpers";
 export default function DetailPresSection() {
   const model = useDetailSlideModel();
   const { slides: answerSlides } = useDetailAnswersSlideModel();
-  const detailConfig = useAudioTextStore((s) => s.detailConfig);
-  const comprehensionItems = useAudioTextStore((s) => s.comprehensionItems);
-  const fullAudioFileName = useAudioTextStore((s) => s.selectedAudioFileName);
+  const detailConfig = useStageStore((s) => s.detailConfig);
+  const comprehensionItems = useStageStore((s) => s.comprehensionItems);
+  const fullAudioFileName = useStageStore((s) => s.selectedAudioFileName);
 
   // Detail answer slides play SNIPPET #1 (the primary passage's clip) per answer.
   const snippetFileNames = useMemo(

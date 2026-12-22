@@ -3,12 +3,12 @@
 // All config is stage-local: the sentence-starter phrases + timer.
 import SlideFrame from "@app/presentation/theme/hedonic/SlideFrame";
 import InstructionSlide from "@app/presentation/theme/hedonic/InstructionSlide";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 
 const DEMO = { phrases: ["I think the writer…", "I agree, and also…"], timeMinutes: 3, showTimer: true };
 
 export default function PartnerDiscussionPresSection({ item }) {
-  const stored = useAudioTextStore((s) => s.stageActivities?.[item.id]?.config);
+  const stored = useStageStore((s) => s.stageActivities?.[item.id]?.config);
   const c = stored && Object.keys(stored).length ? stored : DEMO;
   const phrases = (Array.isArray(c.phrases) ? c.phrases : []).filter((p) => p && p.trim());
 

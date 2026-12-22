@@ -8,7 +8,7 @@
 
 "use client";
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import MemorySpeculatePresSection from "./MemorySpeculatePresSection";
 import HotSeatPresSection from "./HotSeatPresSection";
 
@@ -18,7 +18,7 @@ const ACTIVITY_PRES_BY_TYPE = {
 };
 
 export default function WarmupActivityPresSection({ item }) {
-  const stageActivities = useAudioTextStore((s) => s.stageActivities);
+  const stageActivities = useStageStore((s) => s.stageActivities);
   const activityType = stageActivities?.[item.id]?.activityType;
   const Section = activityType ? ACTIVITY_PRES_BY_TYPE[activityType] : null;
   return Section ? <Section item={item} /> : null;

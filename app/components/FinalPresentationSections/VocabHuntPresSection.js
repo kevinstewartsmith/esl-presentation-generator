@@ -9,7 +9,7 @@
 // Reads from the activity/stage config (stageActivities[item.id].config.words).
 
 import SlideFrame from "@app/presentation/theme/hedonic/SlideFrame";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 
 const DEMO = [
   {
@@ -24,7 +24,7 @@ const DEMO = [
 ];
 
 export default function VocabHuntPresSection({ item }) {
-  const config = useAudioTextStore((s) => s.stageActivities?.[item.id]?.config);
+  const config = useStageStore((s) => s.stageActivities?.[item.id]?.config);
   const stored = Array.isArray(config?.words) ? config.words.filter((w) => w.selected) : [];
   const words = stored.length ? stored : DEMO;
   const maxPara = words.reduce((m, w) => Math.max(m, Number(w.paragraph) || 0), 0);

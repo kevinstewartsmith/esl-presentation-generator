@@ -11,11 +11,11 @@
 // talking-rule / time-limit still come from placeholders — those will move to the
 // detail Configure card (second half of the inputs flag).
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { DETAIL_SLIDE_COPY as COPY } from "./detailSlideCopy";
 
 export function useDetailSlideModel() {
-  const inputTexts = useAudioTextStore((s) => s.inputTexts);
+  const inputTexts = useStageStore((s) => s.inputTexts);
 
   const P = COPY.placeholders;
 

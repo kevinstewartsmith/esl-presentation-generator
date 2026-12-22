@@ -11,14 +11,14 @@
 // The answer-reveal slide is only rendered when there's an answer to show.
 
 import { useSlideComponent } from "@app/presentation/theme/SlideThemeProvider";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import SnippetPlayer from "@app/components/SnippetPlayer";
 import { useGistSlideModel } from "./gistSlideModel";
 import { GIST_SLIDE_COPY as COPY } from "./gistSlideCopy";
 
 export default function GistPresSection() {
   const model = useGistSlideModel();
-  const fullAudioFileName = useAudioTextStore((s) => s.selectedAudioFileName);
+  const fullAudioFileName = useStageStore((s) => s.selectedAudioFileName);
   const GistSlide = useSlideComponent("gist");
   const AnswerRevealSlide = useSlideComponent("answerReveal");
 

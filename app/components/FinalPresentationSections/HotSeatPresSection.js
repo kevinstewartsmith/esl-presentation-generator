@@ -16,7 +16,7 @@ import { Fragment } from "react";
 import SlideFrame from "@app/presentation/theme/hedonic/SlideFrame";
 import InstructionSlide from "@app/presentation/theme/hedonic/InstructionSlide";
 import { useFitScale } from "@app/presentation/theme/hedonic/useFitScale";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 
 // Shown when the stage has no config yet (lets the slide render in a preview).
 const DEMO = {
@@ -44,7 +44,7 @@ function fmtTime(s) {
 }
 
 export default function HotSeatPresSection({ item }) {
-  const stageActivities = useAudioTextStore((s) => s.stageActivities);
+  const stageActivities = useStageStore((s) => s.stageActivities);
   const config = stageActivities?.[item.id]?.config ?? {};
   const sets =
     Array.isArray(config.sets) && config.sets.length ? config.sets : DEMO.sets;

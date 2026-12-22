@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import { create, useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
 import { subscribeWithSelector } from "zustand/middleware";
 import { debounce } from "@app/utils/debounce";
 import { useLessonStore } from "@app/stores/useLessonStore";
@@ -41,8 +42,7 @@ const initialAudioState = {
   hasAttemptedAudioHydration: false,
 };
 
-export const useAudioTextStore = create(
-  subscribeWithSelector((set) => ({
+const stageStoreCreator = (set) => ({
     ...initialAudioState,
     // The section (skill) this store is currently editing. Every save stamps its
     // POST with this id, so a skill's data lands in its own section doc. Set by
@@ -220,8 +220,21 @@ export const useAudioTextStore = create(
       }),
     setHydratedStageActivities: (obj) =>
       set({ stageActivities: obj ?? {}, justHydratedStageActivities: true }),
-  })),
+});
+
+// Shared singleton (vanilla handle + bound hook). The builder uses this; it
+// keeps its autosave subscriptions below.
+const audioTextStore = createStore(subscribeWithSelector(stageStoreCreator));
+export const useAudioTextStore = Object.assign(
+  (selector) => useStore(audioTextStore, selector),
+  audioTextStore,
 );
+
+// Fresh, independent instance. Presentation gives each presentable section its
+// OWN instance so multiple skills can present at once. Instances have no
+// autosave (presentation is read-only).
+export const createStageStore = () =>
+  createStore(subscribeWithSelector(stageStoreCreator));
 
 // ---- Persistence: one saver factory + one config table ----
 

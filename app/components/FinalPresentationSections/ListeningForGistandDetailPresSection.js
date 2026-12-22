@@ -1,6 +1,6 @@
 // ListeningForGistandDetailPresSection.js
 // Level-2 presentation for the Listening for Gist & Detail stage.
-// Walks the stage's own slideOrder (from useAudioTextStore) and renders each
+// Walks the stage's own slideOrder (from useStageStore) and renders each
 // activity's section IN THE TEACHER'S ARRANGED ORDER — the same pattern as the
 // StageCard dispatcher, but for reveal.js slides instead of config cards.
 //
@@ -8,7 +8,7 @@
 // hardcoded internally for now). Registered in PresSectionComponentMap under
 // "Listening for Gist and Detail".
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { getRegisteredStagePresSection } from "@app/components/PresentationPrep/CreatePageComponents/StageForms/_shared/Setup/stageRegistry";
 //import DecodeUnscramblePresSection from "./DecodeUnscramblePresSection-legacy";
 import GistPresSection from "./GistPresSection";
@@ -21,6 +21,7 @@ import PeerCheckPresSection from "./PeerCheckPresSection"; // ← ADD this line 
 import DetailAnswersPresSection from "./DetailAnswersPresSection";
 import WarmupActivityPresSection from "./WarmupActivityPresSection";
 import HotSeatPresSection from "./HotSeatPresSection";
+import AssignExercisesPresSection from "./AssignExercisesPresSection";
 // activity type -> the section that renders its slides
 
 const SECTION_BY_TYPE = {
@@ -31,10 +32,11 @@ const SECTION_BY_TYPE = {
   warmUp: WarmupActivityPresSection,
   leadIn: WarmupActivityPresSection,
   hotSeat: HotSeatPresSection,
+  assignExercises: AssignExercisesPresSection,
 };
 
 const ListeningForGistandDetailPresSection = () => {
-  const slideOrder = useAudioTextStore((s) => s.slideOrder);
+  const slideOrder = useStageStore((s) => s.slideOrder);
 
   const included = (slideOrder ?? []).filter((it) => it.included);
 

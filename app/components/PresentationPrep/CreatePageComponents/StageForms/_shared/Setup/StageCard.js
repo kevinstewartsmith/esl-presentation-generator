@@ -12,6 +12,7 @@ import PlaceholderCard from "./Cards/PlaceholderCard";
 import { getRegisteredStageCard } from "./stageRegistry";
 import WarmupActivityCard from "./Cards/WarmupActivityCard";
 import StandaloneHotSeatCard from "./Cards/StandaloneHotSeatCard";
+import AssignExercisesCard from "./Cards/AssignExercisesCard";
 
 const CARD_BY_TYPE = {
   scramble: ScrambleCard,
@@ -20,6 +21,7 @@ const CARD_BY_TYPE = {
   warmUp: WarmupActivityCard,
   leadIn: WarmupActivityCard,
   hotSeat: StandaloneHotSeatCard,
+  assignExercises: AssignExercisesCard,
 };
 
 export default function StageCard({ item, position }) {

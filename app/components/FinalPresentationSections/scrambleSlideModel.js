@@ -24,14 +24,14 @@
 // filename rides on the slide; the section builds the player — see
 // ScramblePresSection.
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { buildScrambleRounds } from "@app/utils/scramblePassage";
 import { getScramblePassageFlag } from "./scrambleConfigHelpers";
 import { SCRAMBLE_SLIDE_COPY as COPY } from "./scrambleSlideCopy";
 
 export function useScrambleSlideModel({ showEnding = true } = {}) {
-  const comprehensionItems = useAudioTextStore((s) => s.comprehensionItems);
-  const scrambleConfig = useAudioTextStore((s) => s.scrambleConfig);
+  const comprehensionItems = useStageStore((s) => s.comprehensionItems);
+  const scrambleConfig = useStageStore((s) => s.scrambleConfig);
 
   const rounds = buildScrambleRounds(comprehensionItems ?? [], {
     isSelected: (q, p) =>

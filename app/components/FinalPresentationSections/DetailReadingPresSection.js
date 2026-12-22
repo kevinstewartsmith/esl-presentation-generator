@@ -14,7 +14,7 @@ import InstructionSlide from "@app/presentation/theme/hedonic/InstructionSlide";
 import AnswerRevealSlide from "@app/presentation/theme/hedonic/AnswerRevealSlide";
 import AnswerListSlide from "@app/presentation/theme/hedonic/AnswerListSlide";
 import ReadingPassageSlide from "@app/presentation/theme/hedonic/ReadingPassageSlide";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { useReadingStore } from "@app/stores/useReadingStore";
 import { wholeTextString, textParagraphs, paragraphOf } from "./readingDetailModel";
 import { getDetailModes, getQuestionFlags } from "./detailConfigHelpers";
@@ -35,8 +35,8 @@ const passageTexts = (it) =>
     .filter(Boolean);
 
 export default function DetailReadingPresSection({ item }) {
-  const storedCfg = useAudioTextStore((s) => s.stageActivities?.[item.id]?.config);
-  const detailConfig = useAudioTextStore((s) => s.detailConfig);
+  const storedCfg = useStageStore((s) => s.stageActivities?.[item.id]?.config);
+  const detailConfig = useStageStore((s) => s.detailConfig);
   const inputTexts = useReadingStore((s) => s.inputTexts);
   const readingItems = useReadingStore((s) => s.readingItems);
   const textbook = useReadingStore((s) => s.textbook);

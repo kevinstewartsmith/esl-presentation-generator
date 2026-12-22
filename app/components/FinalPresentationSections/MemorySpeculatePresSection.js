@@ -18,10 +18,10 @@
 import SlideFrame from "@app/presentation/theme/hedonic/SlideFrame";
 import InstructionSlide from "@app/presentation/theme/hedonic/InstructionSlide";
 import { useFitScale } from "@app/presentation/theme/hedonic/useFitScale";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 
 export default function MemorySpeculatePresSection({ item }) {
-  const stageActivities = useAudioTextStore((s) => s.stageActivities);
+  const stageActivities = useStageStore((s) => s.stageActivities);
   const config = stageActivities?.[item.id]?.config ?? {};
   const A = config.A ?? {};
   const B = config.B ?? {};

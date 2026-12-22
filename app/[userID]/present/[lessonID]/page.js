@@ -1,12 +1,11 @@
 "use client";
-// Standalone presentation window. Loads the lesson's stage order, hydrates every
-// presentable stage's store up front (via the shared hydrators), then renders the
-// reveal deck full-window. Opened in a new window by the dashboard's Present action.
+// Standalone presentation window. Loads the lesson's stage order and renders the
+// reveal deck full-window; PresentationDisplay hydrates each presentable stage into
+// its own store instance. Opened in a new window by the dashboard's Present action.
 
 import React, { useEffect, useRef, useState, use } from "react";
 import dynamic from "next/dynamic";
 import { useLessonStore } from "@app/stores/useLessonStore";
-import { hydrateIncludedStages } from "@app/utils/hydrateStages";
 import PresSectionComponentMap from "@app/utils/PresSectionComponentMap";
 
 const PresentationDisplay = dynamic(
@@ -41,7 +40,6 @@ const PresentPageComponent = ({ params }) => {
         const data = await res.json();
         const root = Array.isArray(data?.root) ? data.root : [];
         const presentable = root.filter((s) => PresSectionComponentMap[s]);
-        await hydrateIncludedStages(userID, lessonID, presentable);
         if (cancelled) return;
         setStages(presentable);
         showPresentation(true);

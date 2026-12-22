@@ -23,11 +23,11 @@
 //
 // Themes consume this and nothing else.
 
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { GIST_SLIDE_COPY as COPY } from "./gistSlideCopy";
 
 export function useGistSlideModel() {
-  const selectedGist = useAudioTextStore((s) => s.selectedGist);
+  const selectedGist = useStageStore((s) => s.selectedGist);
 
   const question = selectedGist?.question?.trim() || COPY.questionFallback;
   const answer = selectedGist?.answer?.trim() || "";

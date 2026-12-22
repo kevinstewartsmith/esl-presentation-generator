@@ -104,6 +104,13 @@ const CATALOG = [
     requires: [],
   },
   {
+    type: "assignExercises",
+    label: "Assign exercises",
+    blurb: "Book seatwork: instructions, peer check, answers",
+    skills: ["vocabulary", "reading"],
+    requires: [],
+  },
+  {
     type: "warmUp",
     label: "Warm-up",
     blurb: "Activate students, ease into English",

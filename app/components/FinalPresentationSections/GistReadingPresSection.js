@@ -10,7 +10,7 @@
 
 import InstructionSlide from "@app/presentation/theme/hedonic/InstructionSlide";
 import AnswerRevealSlide from "@app/presentation/theme/hedonic/AnswerRevealSlide";
-import { useAudioTextStore } from "@app/stores/useAudioTextStore";
+import { useStageStore } from "@app/stores/stageStore";
 import { useReadingStore } from "@app/stores/useReadingStore";
 
 const DEFAULT_PHRASES = ["What did you put for number ___?", "I put ___."];
@@ -19,8 +19,8 @@ const TEXT_DEMO = { book: "Think 3", page: "42", title: "A day in Hanoi" };
 const GIST_DEMO = { question: "Where does the writer live?", answer: "In Hanoi, Vietnam" };
 
 export default function GistReadingPresSection({ item }) {
-  const storedCfg = useAudioTextStore((s) => s.stageActivities?.[item.id]?.config);
-  const selectedGist = useAudioTextStore((s) => s.selectedGist);
+  const storedCfg = useStageStore((s) => s.stageActivities?.[item.id]?.config);
+  const selectedGist = useStageStore((s) => s.selectedGist);
   const inputTexts = useReadingStore((s) => s.inputTexts);
 
   const c = { ...CFG_DEFAULTS, ...(storedCfg || {}) };
